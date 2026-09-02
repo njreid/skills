@@ -55,9 +55,24 @@ Three non-obvious consequences:
   that fails loudly.** One machine carried a legacy tag and vanished from the
   pool while actively running someone's job. Diff both directions against an
   expected set before trusting it; count matching is not enough.
-- **Terminating leaves a window.** A shutting-down instance still reports
-  `running` for up to a minute, so the derivation can hand out a dying box.
-  Filter on state *and* sanity-check, or accept a brief hazard.
+- **Transient states fall outside an enumerated filter, in both directions.**
+  A shutting-down instance still reports `running` for up to a minute, so a
+  derivation can hand out a dying machine. And a machine mid-stop reports
+  neither `running` nor `stopped`, so a filter listing both **loses it from your
+  inventory** — which reads as "a machine disappeared" rather than "my query has
+  a gap". Both happened in one session, in opposite directions.
+
+  So enumerate what you want only when you *act*; when you **count**, exclude
+  what is gone instead:
+
+  ```sh
+  # inventory: robust, no transient can fall through
+  --query 'Reservations[].Instances[?State.Name!=`terminated`].InstanceId'
+  # NOT: Name=instance-state-name,Values=running,stopped
+  ```
+
+  A filter built from the states you expect quietly omits the ones you did not
+  think of, and the missing row looks like missing hardware.
 
 ## 3. Allocation: the tag is the holder, and "untagged" is not "idle"
 
