@@ -47,6 +47,20 @@ the resolved working directory, the commit sha, the actual `df` line, an
 > `DIRTY_COUNT=0` meant "clean tree" *and* "not in a repo". Adding a `pwd` to
 > the same output distinguished them and prevented publishing a bad machine image.
 
+**Applied to a pipeline: confirm each stage RAN, don't infer it from absent
+errors.** "No lint errors" is byte-identical whether the linter passed or never
+executed — a skipped stage and a clean stage produce the same silence. One lane
+reported its gate as six counted stage markers alongside the results:
+
+```
+FMT=1 CHECK=1 CLIPPY=1 TEST=1 KDLCHECK=1 KDLPERMITS=2
+SUITES=150 PASSED=3252 FAILED=0 ERRORLINES=0 PANICS=0
+```
+
+Every claim there is something that had to *happen*, not something that failed to
+appear. `ERRORLINES=0` alone would have been satisfied by a gate that fell over
+before the first stage.
+
 ### 2. Make it fail on purpose, once
 Before depending on a check, break it deliberately and watch it fail. Thirty
 seconds. This was the only instance of the twelve caught *before* it cost
