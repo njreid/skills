@@ -265,6 +265,29 @@ you cannot observe beats approximating it** — an approximation of an
 unobservable event is indistinguishable from a working detector right up until
 it matters.
 
+#### Levels and edges: why polling faster is the wrong fix
+
+Related, and the mechanism behind most "my watcher missed it" bugs. A machine
+was released and immediately re-claimed by the same lane inside one polling
+interval. The watcher tracked the *count of free machines*, which went 0 → 0, so
+there was no edge to see. The transition was not merely rare — it was
+**invisible by construction**, because a count is a **level** and the thing that
+happened was an **edge**.
+
+Halving the poll interval does not fix this. It narrows the window without
+closing it, because **the window is defined by the sampler, not by the event**.
+Any level-sampler has one.
+
+> If you need to detect a *transition*, watch the transition. Deriving it from a
+> level has already thrown the information away.
+
+Here `Feature=lane-a → Feature=lane-b` is a distinguishable edge that a free-count
+never encodes. The cheap alternative is usually better than either: **have the
+participant tell you.** A one-line message from whoever caused the transition is
+free, exact, and cannot race — and it is the mechanism, with the watcher as a
+backstop rather than the other way round. Twice in one session a "shorter poll"
+was the wrong answer to a structural race.
+
 ### Tell agents facts, not conclusions
 "The box is free", "all four have the fix", "it picks up the fix automatically",
 "it's seconds of CPU, not a compile" — four confident briefings, all wrong, each
