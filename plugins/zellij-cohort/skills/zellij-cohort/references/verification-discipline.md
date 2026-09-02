@@ -86,6 +86,21 @@ describing a pass that never happened.
 So state completeness as a positive assertion: **a finished run has every stage
 marker ≥ 1.** Not "no complaints" — "all the things that had to happen, happened".
 
+**A stage marker is a BOOLEAN DRESSED AS A COUNT. Assert `≥ 1` and attribute no
+meaning to the magnitude.** Note `KDLPERMITS=2` in the example above: two readers
+of the same log reported 2 and 1, because one counted `grep -c "kdl-permits"` —
+occurrences of the *string*, which appears in both the recipe echo and the
+`kdl-permits: OK` output line — and the other matched the echo alone. So the
+field named for stage executions was counting pattern occurrences.
+
+It is harmless for the `≥ 1` rule, **and that is exactly why it would have
+survived indefinitely: it is only wrong in a dimension nobody was reading.** A
+count of pattern occurrences is a *proxy* for a count of stage executions,
+shipped as though it were the thing — the same substitution this document exists
+to catch, committed inside a field invented an hour earlier to catch it. If you
+find yourself reasoning about *why* a marker reads 2, you are reading a number
+that was never designed to carry that.
+
 **But the patterns are wrapper-specific, and a wrong pattern is indistinguishable
 from a missing stage.** Two wrappers in one repo produced two log formats: one
 emitted `===FMT===` style markers, the other redirected the build tool's raw
