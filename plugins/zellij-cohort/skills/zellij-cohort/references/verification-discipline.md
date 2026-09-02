@@ -3,11 +3,15 @@
 Companion to `SKILL.md`. Read this before trusting a check, and before writing
 one that something destructive depends on.
 
-A single fan-out produced **twelve** distinct instances of one failure shape.
-Not twelve careless mistakes — twelve checks that returned a plausible value
-while measuring something other than the intended thing. They were made by the
-coordinator, by the pool manager, and by the package agents roughly equally, so
-this is a property of the work, not of who is doing it.
+A single fan-out produced the table below: every row a check that returned a
+plausible value while measuring something other than the intended thing. Not
+carelessness — the coordinator, the pool manager and the package agents
+contributed roughly equally, so this is a property of the work rather than of
+who is doing it.
+
+(The table grew several times during that one session, which is why nothing here
+commits to a count: a number in prose goes stale the next time someone adds a
+row, and a stale count in a document about stale claims is a poor advertisement.)
 
 ---
 
@@ -36,7 +40,7 @@ mattered.
 | "it's on main" | you have the fix | scripts run from *your* checkout |
 | a field present in a **list** API | the same field from the **get** API | the list projection returns `None`; only `get` populates it |
 
-## Six habits that catch these
+## Seven habits that catch these
 
 ### 1. Positive evidence, never absence
 A check whose success and failure both produce empty output, or both produce
@@ -61,10 +65,31 @@ Every claim there is something that had to *happen*, not something that failed t
 appear. `ERRORLINES=0` alone would have been satisfied by a gate that fell over
 before the first stage.
 
+**Demonstrated on a live, unfinished run** — which is better evidence than any
+retrospective, because the numbers were true at the moment they were read:
+
+```
+FMT=1 CHECK=1 CLIPPY=1 KDLCHECK=0 KDLPERMITS=0
+SUITES=121 PASSED=2755 FAILED=0 FAILEDLINES=0
+```
+
+Read the counts alone: 2,755 passed, zero failures, zero failure lines. Clean,
+healthy, entirely believable. **It is not a pass — it is a gate that has not
+finished**, and the only token in that output which says so is `KDLCHECK=0`.
+
+That is the whole point of a stage marker: it distinguishes *"has not run yet"*
+from *"ran clean"* in precisely the case where every failure-shaped signal is
+**legitimately** zero. Had that lane's driver died at that instant and had it
+fetched only counts, it would have held a fully self-consistent set of numbers
+describing a pass that never happened.
+
+So state completeness as a positive assertion: **a finished run has every stage
+marker ≥ 1.** Not "no complaints" — "all the things that had to happen, happened".
+
 ### 2. Make it fail on purpose, once
 Before depending on a check, break it deliberately and watch it fail. Thirty
-seconds. This was the only instance of the twelve caught *before* it cost
-anything rather than after.
+seconds. This was the only entry in that table caught *before* it cost anything
+rather than after.
 
 ```sh
 wrapper <target> 'exit 42'   # must exit 42
@@ -116,14 +141,39 @@ Two live consequences worth internalising:
   while nobody is looking* — has no cheap check, and it is honest to say so
   rather than to imply the first half covers it.
 
-### 3. Output for facts, exit codes for decisions
+### 3. Emit labelled fields; parse by label, never by position
+
+Make this the default shape of every remote or cross-process read, before you
+know of any reason to:
+
+```sh
+# remote
+echo "CPU=$c LINES=$l PROCS=$n"
+# local
+grep -oE 'CPU=[0-9]+' | cut -d= -f2
+```
+
+It is offered here as a **default, not a caution**, deliberately. The
+justification — that a wrapper's own `PWD=`/`RC=` trailer makes "the last number
+at end of line" its exit code rather than your value — is real and is written up
+later in this document. But a caution has to be *recalled at the moment of
+writing*, and the moment of writing is exactly when you are absorbed in choosing
+the right signal. The lane that hit this had just replaced a structurally wrong
+monitor and was pleased with its new reasoning: **all the care went into picking
+the signal and none into reading it.**
+
+A habit is a rule you no longer have to remember, which is why it survives being
+tired. Three people avoided this hazard by habit without knowing it existed; the
+one who reasoned about it carefully is the one it caught.
+
+### 4. Output for facts, exit codes for decisions
 Read output when you want a *number*; check exit status when you want a
 *branch*. And never let a wait loop hinge on an exit code you have not
 personally watched fail — a loop over a wrapper that always returned 0 exited on
 its first iteration and reported success, causing a second job to be launched on
 top of a live one.
 
-### 4. A snapshot is not a property
+### 5. A snapshot is not a property
 "32G free" was true when measured and false an hour later, under the workload
 the machine was then given. Same shape as "untagged means idle" and "ENOSPC is
 now always real". When you state a condition, ask whether you are describing a
@@ -132,7 +182,7 @@ now always real". When you state a condition, ask whether you are describing a
 > not *"ENOSPC is now a real bug"* but *"check `df /tmp` before believing an
 > ENOSPC"* — the first is false the moment a disk fills again.
 
-### 5. Check the version, not the usage
+### 6. Check the version, not the usage
 Auditing "did I rely on the broken behaviour?" gives a reassuring answer even
 when you are running the broken version. Check what you are *running*:
 
@@ -153,7 +203,7 @@ trunk? Same tool, adjacent question, opposite reliability — and this caveat wa
 itself added to one file and left out of another for an hour, which is the
 grep-for-the-rule lesson applied to the document that states it.
 
-### 6. Say "lower bound" when it is one
+### 7. Say "lower bound" when it is one
 A scan that stops at the first error, a count that misses feature-gated code, a
 sample of three — say so. Three people did this unprompted in one session and
 all three were right to: each of their numbers was later found incomplete, and
