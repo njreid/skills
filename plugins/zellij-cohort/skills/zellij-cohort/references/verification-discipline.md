@@ -116,6 +116,54 @@ because a broken poller said a live job was dead; another nearly abandoned a
 live job after killing a harmless launcher. The rule is not "always detach", it
 is **establish which of the two you killed before relaunching**.
 
+## Grade your own guards honestly, or they decay into decoration
+
+A guard that refuses to proceed spends credibility every time it fires. That
+budget is only replenished by the aborts that were *real*. So how you record an
+abort matters as much as the abort:
+
+> **A false alarm banked as a save is worse than no record at all.** It inflates
+> the guard's apparent value while destroying the only signal that could tell
+> you whether it is earning its abort rate.
+
+The failure is slow and it looks like success the whole way down:
+
+1. The guard aborts on an edge case it does not understand.
+2. You record it as "the guard caught something" — it did stop, after all.
+3. Repeat. The abort rate climbs; the recorded save rate climbs with it.
+4. Nobody can now distinguish a real catch from the noise, because both are
+   filed identically.
+5. People start routing around it — a flag, a retry, an allowlist entry.
+6. The first genuine catch is indistinguishable from the noise you trained
+   everyone to expect, and it is ignored.
+
+By step six the guard is worse than absent: absent, someone would have checked
+manually; present-and-discredited, they trust a check that no longer works.
+
+**So grade every abort into three buckets, out loud, in the report:**
+
+- **SAVE** — it prevented a real loss. Say what would have been lost.
+- **FALSE ALARM** — it blocked something safe. Say why, and fix the guard.
+- **UNKNOWN** — you could not tell. This is the honest third option and the one
+  most often collapsed into "save"; resist that.
+
+Worked example from the session this skill comes from: a sweep guard aborted
+rather than deleting 50 directories, four of which were listed as
+process-referenced. Tempting to bank as a save — the guard did abort, loudly,
+printing its sets. But the four paths were *already deleted* and merely held
+open by a dying process, so the deletion it blocked was entirely safe. **False
+alarm, not a save.** Grading it that way is what produced the fix (restrict the
+referenced set to paths that still exist) instead of a warm feeling.
+
+This applies to every guard, not just destructive ones — a lint allowlist, a
+known-flake list, a citation checker, a disk threshold. Each one is a claim that
+its firing means something. **The claim is only true while its false positives
+are counted against it.**
+
+Corollary worth stating separately: *a guard that has never fired is untested,
+not trustworthy.* Break it on purpose once (see habit 2) so its first real firing
+is not also its first firing.
+
 ## Two coordination-level failures
 
 ### A branch's green build proves the branch, not the trunk
