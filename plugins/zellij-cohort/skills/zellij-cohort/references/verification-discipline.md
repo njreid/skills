@@ -295,6 +295,16 @@ Related traps in the same family, all of which look fine in isolation:
   command**, which is precisely the failure that bit a real lane. An
   abbreviation is safe for lookup only when **both** hold.
 
+  **And the echo is worse than the missing check.** `rev-parse --verify` does not
+  merely decline to look the object up — it *prints the fabricated value back*
+  and exits 0. So any script shaped `SHA=$(git rev-parse --verify "$x")` receives
+  a syntactically perfect identifier for an object that does not exist, with no
+  diagnostic, and carries it downstream **as provenance**. A missing check leaves
+  you where you started; an echo launders an invention into something
+  indistinguishable from a resolved value. Read it as a **parser, not an
+  existence check** — reach for `^{commit}` or `cat-file -e` when the object
+  has to be real.
+
   And note the corollary that catches the fix itself: *"resolve the prefix
   instead of completing it"* is right, but the resolve command's failure mode is
   an **empty result set, not an error** — the same shrug shape as
