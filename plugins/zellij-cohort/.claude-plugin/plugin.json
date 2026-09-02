@@ -1,0 +1,10 @@
+{
+  "name": "zellij-cohort",
+  "version": "0.1.0",
+  "description": "Run a multi-agent fan-out in zellij: one tab per work package, a Controller that reviews and merges, and a CloneManager that keeps a pool of test machines alive. Ships the spawn/message/status mechanics plus hard-won references on pool operations and verification discipline.",
+  "author": { "name": "njreid", "url": "https://github.com/njreid" },
+  "homepage": "https://github.com/njreid/skills/tree/main/plugins/zellij-cohort",
+  "repository": "https://github.com/njreid/skills",
+  "license": "MIT",
+  "keywords": ["zellij", "multi-agent", "fan-out", "orchestration", "controller", "clone-pool", "ec2", "ssm"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "datastar-rust-axum-maud",
+  "version": "0.1.0",
+  "description": "Stack reference for Rust + Axum + Maud + Datastar + PicoCSS: view templates, live validation, SSE streams, vendored assets, Cedar/CEL authorization, and the runtime traps in each layer.",
+  "author": { "name": "njreid", "url": "https://github.com/njreid" },
+  "homepage": "https://github.com/njreid/skills/tree/main/plugins/datastar-rust-axum-maud",
+  "repository": "https://github.com/njreid/skills",
+  "license": "MIT",
+  "keywords": ["rust", "axum", "maud", "datastar", "picocss", "sse", "cedar", "cel"]
+}

@@ -1,0 +1,50 @@
+{
+  "name": "njreid-skills",
+  "owner": {
+    "name": "njreid",
+    "url": "https://github.com/njreid"
+  },
+  "metadata": {
+    "description": "Personal Claude Code skills by njreid, packaged as installable plugins",
+    "version": "0.2.0"
+  },
+  "plugins": [
+    {
+      "name": "zellij-cohort",
+      "source": "./plugins/zellij-cohort",
+      "description": "Run a multi-agent fan-out in zellij: one tab per work package, a Controller that merges, and a CloneManager that keeps a machine pool alive. Includes the pool-operations and verification-discipline references, plus the spawn/message/status scripts.",
+      "version": "0.1.0",
+      "author": { "name": "njreid" },
+      "category": "workflow",
+      "keywords": [
+        "zellij",
+        "multi-agent",
+        "fan-out",
+        "orchestration",
+        "controller",
+        "clone-pool",
+        "ci",
+        "ec2",
+        "ssm"
+      ]
+    },
+    {
+      "name": "datastar-rust-axum-maud",
+      "source": "./plugins/datastar-rust-axum-maud",
+      "description": "Building on the Rust + Axum + Maud + Datastar + PicoCSS stack: view templates, live validation, SSE streams, vendored assets, Cedar/CEL authorization, and the gotchas that bite if you don't know them.",
+      "version": "0.1.0",
+      "author": { "name": "njreid" },
+      "category": "development",
+      "keywords": [
+        "rust",
+        "axum",
+        "maud",
+        "datastar",
+        "picocss",
+        "sse",
+        "cedar",
+        "cel"
+      ]
+    }
+  ]
+}

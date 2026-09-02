@@ -1,0 +1,145 @@
+# Verification discipline for multi-agent fan-outs
+
+Companion to `SKILL.md`. Read this before trusting a check, and before writing
+one that something destructive depends on.
+
+A single fan-out produced **twelve** distinct instances of one failure shape.
+Not twelve careless mistakes — twelve checks that returned a plausible value
+while measuring something other than the intended thing. They were made by the
+coordinator, by the pool manager, and by the package agents roughly equally, so
+this is a property of the work, not of who is doing it.
+
+---
+
+## The one rule
+
+> **Never accept a proxy for the thing you care about when the thing itself is
+> one command away.**
+
+Every instance below is that rule violated. The proxy was always cheaper to
+read, always correlated with the truth, and always wrong at the moment it
+mattered.
+
+| The proxy | What it was taken to mean | What it actually meant |
+|---|---|---|
+| `Feature` tag absent | machine is idle | a tag was cleared; work may still be running |
+| `ps -p <pid>` succeeds | process is alive | it may be a zombie |
+| `pgrep -c … \|\| echo 0` | process count | prints `"0 0"` on zero — every guard using it aborts |
+| `git status --porcelain \| wc -l` = 0 | clean tree | you were not in a repo |
+| parameter exists | parameter is usable | it held a 14-char placeholder |
+| `growpart` exits 0 | filesystem grew | only the partition grew |
+| SSM `Status: Success` | the command succeeded | the *outer* script ran |
+| wrapper exits 0 | inner command succeeded | exit code was never propagated |
+| `df` below the alarm | safe | safe *for now*, not for the job about to run |
+| a number in the left column | the produced value | the assert was `(expected, actual)` |
+| tab id | that agent | the same integer is a different agent as a pane id |
+| "it's on main" | you have the fix | scripts run from *your* checkout |
+
+## Six habits that catch these
+
+### 1. Positive evidence, never absence
+A check whose success and failure both produce empty output, or both produce
+`0`, is not a check. Make it print something only a real success could produce:
+the resolved working directory, the commit sha, the actual `df` line, an
+`OK` marker your code emits after the thing worked.
+
+> `DIRTY_COUNT=0` meant "clean tree" *and* "not in a repo". Adding a `pwd` to
+> the same output distinguished them and prevented publishing a bad machine image.
+
+### 2. Make it fail on purpose, once
+Before depending on a check, break it deliberately and watch it fail. Thirty
+seconds. This was the only instance of the twelve caught *before* it cost
+anything rather than after.
+
+```sh
+wrapper <target> 'exit 42'   # must exit 42
+wrapper <target> 'true'      # must exit 0
+until wrapper <target> 'grep -q NEVER /dev/null'; do echo waiting; break; done
+```
+
+### 3. Output for facts, exit codes for decisions
+Read output when you want a *number*; check exit status when you want a
+*branch*. And never let a wait loop hinge on an exit code you have not
+personally watched fail — a loop over a wrapper that always returned 0 exited on
+its first iteration and reported success, causing a second job to be launched on
+top of a live one.
+
+### 4. A snapshot is not a property
+"32G free" was true when measured and false an hour later, under the workload
+the machine was then given. Same shape as "untagged means idle" and "ENOSPC is
+now always real". When you state a condition, ask whether you are describing a
+**reading** or an **invariant**, and phrase the durable version:
+
+> not *"ENOSPC is now a real bug"* but *"check `df /tmp` before believing an
+> ENOSPC"* — the first is false the moment a disk fills again.
+
+### 5. Check the version, not the usage
+Auditing "did I rely on the broken behaviour?" gives a reassuring answer even
+when you are running the broken version. Check what you are *running*:
+
+```sh
+git merge-base --is-ancestor <fix-commit> HEAD   # authoritative
+grep -c <marker> <script>                        # only if you know a marker
+```
+
+Grepping for a string the fix happens to contain silently skips any fix you
+lack a marker for. Ancestry does not.
+
+### 6. Say "lower bound" when it is one
+A scan that stops at the first error, a count that misses feature-gated code, a
+sample of three — say so. Three people did this unprompted in one session and
+all three were right to: each of their numbers was later found incomplete, and
+the caveat is what stopped it being treated as proof.
+
+## Two structural patterns
+
+### Decide, assert, then destroy
+Never interleave choosing and deleting. Build the keep set and the delete set,
+assert they are disjoint and that everything protected is in the keep set,
+**abort having destroyed nothing** if not, then delete only the precomputed
+list, then assert the survivors survived. A skip branch that fails to fire is
+invisible in a delete-as-you-go loop.
+
+### Establish which half you killed
+Long-running remote work has two shapes that fail identically and recover
+oppositely:
+
+- **Payload inside a remote session** — dies with the session. Needs
+  `setsid nohup … </dev/null >/dev/null 2>&1 & disown`. Recovery: **relaunch**,
+  nothing is running.
+- **Local launcher that dispatched remote work** — is only a poller. The work is
+  server-side and survives. Recovery: **find the job id**; relaunching gives you
+  two jobs contending for the same lock.
+
+Both halves were hit for real, from opposite directions — one agent relaunched
+because a broken poller said a live job was dead; another nearly abandoned a
+live job after killing a harmless launcher. The rule is not "always detach", it
+is **establish which of the two you killed before relaunching**.
+
+## Two coordination-level failures
+
+### A branch's green build proves the branch, not the trunk
+Two PRs, each correct, each green, touching different lines, merged cleanly —
+and the *combination* did not compile. One added a struct field and updated
+every call site that existed; the other added a new call site on a branch cut
+before that. No textual merge can see this and no branch-level check can predict
+it. **Run the full build on the trunk after merging**, especially after adding a
+field to a widely-constructed type.
+
+Make "widely-constructed" measurable rather than a judgement call:
+
+```sh
+git grep -l 'TypeName {' -- '*.rs' | wc -l    # 81 = stop-the-line, 12 = warn
+```
+
+Take the count **at merge time on the merge result** — it grew 71 → 81 during a
+single evening, and the growth is exactly what makes the type dangerous.
+
+### Tell agents facts, not conclusions
+"The box is free", "all four have the fix", "it picks up the fix automatically",
+"it's seconds of CPU, not a compile" — four confident briefings, all wrong, each
+because the speaker asserted a mechanism they had not checked. Two were caught
+only because the receiving agent verified instead of complying.
+
+Brief with the check, not the conclusion: *"I believe it's free — confirm with
+`pgrep` before you act"* costs one line and survives being wrong.

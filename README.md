@@ -1,74 +1,87 @@
 # njreid/skills
 
-Personal [Claude Code](https://docs.claude.com/en/docs/claude-code) skills.
-
-Each top-level directory is a skill, structured the way Claude Code expects:
-
-```
-<skill-name>/
-└── SKILL.md          # YAML frontmatter (name, description) + body
-```
+Personal [Claude Code](https://docs.claude.com/en/docs/claude-code) skills,
+packaged as a **plugin marketplace** so they can be added to any project with
+two commands.
 
 ## Install
 
-Drop any skill directory under `~/.claude/skills/`. Two common patterns:
-
-### Whole-repo install (mirrors all skills into your skills dir)
-
-```bash
-# Fresh — no existing ~/.claude/skills:
-git clone https://github.com/njreid/skills.git ~/.claude/skills
-
-# Already have skills there? Clone alongside and symlink each one in:
-git clone https://github.com/njreid/skills.git ~/skills-njreid
-for d in ~/skills-njreid/*/; do
-  name=$(basename "$d")
-  ln -snf "$d" ~/.claude/skills/"$name"
-done
+```
+/plugin marketplace add njreid/skills
+/plugin install zellij-cohort@njreid-skills
 ```
 
-`~/.claude/skills/` is Claude Code's per-user skills directory. Each subdirectory becomes a discoverable skill. After installing, `/skill <name>` invokes it.
+Then `/plugin` to browse, or `/plugin uninstall <name>@njreid-skills` to remove.
+Adding the marketplace does not install anything — you pick per project, which
+is the point of one-plugin-per-skill: a Rust/Datastar reference and a
+multi-agent-ops playbook rarely belong on the same machine.
 
-### Cherry-pick one skill
+## What's here
 
-```bash
-git clone --depth 1 https://github.com/njreid/skills.git /tmp/skills
-cp -r /tmp/skills/datastar-rust-axum-maud ~/.claude/skills/
-rm -rf /tmp/skills
+| Plugin | For |
+|---|---|
+| **`zellij-cohort`** | Running a multi-agent fan-out in zellij — one tab per work package, a Controller that reviews and merges, and a CloneManager that keeps a pool of test machines alive. Bundles the spawn/message/status scripts. |
+| **`datastar-rust-axum-maud`** | Building on Rust + Axum + Maud + Datastar + PicoCSS — templates, live validation, SSE, vendored assets, Cedar/CEL, and the traps in each layer. |
+
+### zellij-cohort
+
+Three parts, each earned rather than theorised — the references are written
+from a single fan-out that ran ~13 packages across a pool that went 5 → 10 → 3
+machines, and every rule in them cost something:
+
+- **`SKILL.md`** — the zellij mechanics (spawn a tab, message one without
+  stealing focus, status board, retire a tab), the Controller/CloneManager
+  split, and the rules for reconciling parallel work back into a trunk.
+- **`references/clonemanager.md`** — running the machine pool: deriving it from
+  cloud tags instead of a maintained list, allocation hygiene, a triage matrix
+  for the three ways a machine goes unreachable, disk policy for root vs a
+  fixed-size `/tmp`, safe destructive sweeps, and sizing.
+- **`references/verification-discipline.md`** — twelve checks that returned a
+  confident wrong answer in one session, and the six habits that catch them.
+  Worth reading even if you never touch zellij.
+
+Bundled scripts (`scripts/`): `cohort-spawn.sh`, `cohort-msg.sh`,
+`cohort-status.sh` are repo-agnostic; `clone-exec.sh` runs a command in a repo
+on a remote machine over AWS SSM and takes its paths from environment
+variables.
+
+## Layout
+
+```
+.claude-plugin/marketplace.json     # the marketplace manifest
+plugins/
+  <plugin>/
+    .claude-plugin/plugin.json      # the plugin manifest
+    skills/<skill>/SKILL.md         # frontmatter (name, description) + body
+    skills/<skill>/references/*.md  # loaded on demand, not up front
+    scripts/                        # optional, exposed as ${CLAUDE_PLUGIN_ROOT}/scripts
 ```
 
-## Update
+## Using a skill without the plugin system
 
-If you cloned the whole repo:
+Every skill is still a plain directory, so you can cherry-pick:
 
 ```bash
-cd ~/.claude/skills && git pull
+cp -r plugins/zellij-cohort/skills/zellij-cohort ~/.claude/skills/
 ```
 
-If you symlinked or cherry-picked, repeat the relevant install step — Claude Code re-reads SKILL.md on demand, no restart required.
+Note that a skill copied this way loses `${CLAUDE_PLUGIN_ROOT}`, so any
+bundled scripts need copying too and the paths adjusting.
 
-## Skills in this repo
+## Adding a skill
 
-| Skill | Purpose |
-| --- | --- |
-| [`datastar-rust-axum-maud`](./datastar-rust-axum-maud/SKILL.md) | Building a Rust + Axum + Maud + Datastar (PicoCSS, Cedar, CEL) web app. Captures the structural patterns and the gotchas that bite if you don't know them — including the Datastar v1.0.x protocol delta from beta.11, the mandatory colon-syntax for bind/on plugins, the request-envelope shape (`?datastar=<json>`), and a two-helper SSE bridge that's simpler than the Rust SDK. |
+1. `plugins/<name>/.claude-plugin/plugin.json` — name, version, description,
+   author, keywords.
+2. `plugins/<name>/skills/<name>/SKILL.md` — frontmatter `name` and
+   `description`. The description is what Claude matches against, so write it
+   as *when to reach for this*, with trigger phrases, not as a title.
+3. Add an entry to `.claude-plugin/marketplace.json` with
+   `"source": "./plugins/<name>"`.
 
-## Authoring conventions
+Keep `SKILL.md` short enough to be worth loading every time it triggers, and
+push the long material into `references/` — those load only when the skill
+decides it needs them.
 
-- One skill per top-level directory.
-- `SKILL.md` is required, with YAML frontmatter:
+## Licence
 
-  ```yaml
-  ---
-  name: my-skill
-  description: One-sentence trigger + a concrete hook so future-me finds it.
-  ---
-  ```
-
-- Body is a self-contained reference, top-to-bottom readable on first encounter, scannable thereafter.
-
-- Optional supporting material goes in subdirectories (`references/`, `examples/`, `assets/`). Keep it lean — anything load-bearing belongs inline.
-
-## License
-
-MIT — see [LICENSE](./LICENSE).
+MIT — see `LICENSE`.
