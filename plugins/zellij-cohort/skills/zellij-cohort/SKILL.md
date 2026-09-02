@@ -80,6 +80,45 @@ Fanning out is the easy half. Three things bite on the way back in:
   `git grep -l 'TypeName {' -- '*.rs' | wc -l` — 12 sites is a warn-the-lanes
   situation, 81 is a stop-the-line one. Take the count at merge time on the
   merge result; it grew 71 → 81 in one evening.
+- **Before re-gating a branch because the trunk moved, ask whether the delta
+  moves anything the existing evidence asserted.** A ~99-minute gate is worth a
+  minute of thought. But the cheap version of this question is a trap, so use
+  the narrow form:
+
+  > Not *"is the change in the built artefact?"* — that is too coarse and will
+  > be wrong. Ask: **does this delta move any quantity the passing evidence
+  > actually asserted?**
+
+  Two real examples, and the second is why the coarse version fails:
+
+  - A comment-only change to a shell script. Not compiled, no test reads it.
+    Inert on any reading.
+  - A modification to a documentation file. "Docs are inert" sounds safe and is
+    **false here** — the web binary embeds the docs tree and serves it, the
+    build prints an embedded-file count, and there are tests over it. What made
+    *this* change inert was narrower: it modified a file **already present** at
+    the gate base, so the embedded *count* was unchanged, and the only consumers
+    were a count-minimum assertion and an extension-keyed fallback. Extra lines
+    inside an already-embedded file move neither. **Adding** a doc file would
+    have moved the count; adding a new **extension** would have hit the
+    fallback test.
+
+  So the question is one level deeper than "does the build touch this": it is
+  "what did the green run actually claim, and can this delta change it?" You
+  cannot answer that without knowing what the relevant tests assert — and if you
+  cannot establish that, re-gate.
+
+  **The failure mode is the valuable half.** An inertness argument that is too
+  coarse buys you a re-gate skip that is silently wrong: *the gate you did not
+  run cannot tell you it would have failed.* So pair it with a backstop that
+  does not depend on the reasoning being right — **run the full workspace check
+  on the merge result regardless.** Inertness saves the 99-minute gate, never
+  the workspace check.
+
+  Note this and the blast-radius count are the same question from opposite
+  ends: blast-radius asks *"how many places could this break?"* before merging;
+  inertness asks *"could this break anything?"* before re-gating.
+
 - **Tooling fixes do not reach a lane until its branch merges main.** These
   scripts run from the *caller's* checkout, so "it's fixed on main" is not
   "you have the fix". Verify with
