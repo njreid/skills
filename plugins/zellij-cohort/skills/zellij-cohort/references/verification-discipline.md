@@ -164,6 +164,19 @@ Corollary worth stating separately: *a guard that has never fired is untested,
 not trustworthy.* Break it on purpose once (see habit 2) so its first real firing
 is not also its first firing.
 
+That corollary has unusually strong evidence behind it. In the session this
+skill comes from, **four independent lanes arrived at it separately**, none
+having read the others' work — one reintroduced the config divergence its new
+test was meant to detect; one ran two opposite mutations and showed the suite
+failed *differently* under each; two mutation-tested the drift guards they had
+just written. Every one of them had switched the question from **"did this
+pass?"** to **"can this fail?"**
+
+Those are different questions and only the second tells you anything. A passing
+test proves the code and the test agree; it does not prove the test can
+disagree. Convergence by four people who could not have copied each other is
+about as good as evidence for a practice gets.
+
 ## Two coordination-level failures
 
 ### A branch's green build proves the branch, not the trunk
