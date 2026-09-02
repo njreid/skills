@@ -231,6 +231,82 @@ test proves the code and the test agree; it does not prove the test can
 disagree. Convergence by four people who could not have copied each other is
 about as good as evidence for a practice gets.
 
+## Correct-but-partial is invisible; absence is not
+
+The single most transferable idea here, and it unifies two domains that look
+unrelated.
+
+**Observability.** A control-plane `list` call returns
+`{Status: "Success", ResponseCode: null}`. The per-item `get` returns
+`{Status: "Success", ResponseCode: 0}`. A table built from the list does not
+look broken — it looks like *a successful run with no error code*, with the word
+`Success` sitting next to the null **corroborating** it. A column of bare nulls
+would invite suspicion. `Success` plus null invites a shrug.
+
+**Testing.** A test that asserts only "non-empty" keeps passing when the thing it
+guards changes meaning, because the surviving assertion is **still true**. It is
+not a broken test; it is a true test of something you stopped caring about.
+
+Same mechanism in both:
+
+> The failure is not that information is missing. It is that **the information
+> that remains is correct**, and therefore reassuring. Absence is detectable.
+> Correct-but-partial is not.
+
+This is why "look more carefully" fails as a remedy. There is nothing wrong to
+see: every value present is accurate, every field is populated as designed, and
+the reader's instinct to trust corroboration is working exactly as it should.
+The reassurance is *produced by* the surviving truth.
+
+**The fix is the same in both domains: a second constraint that must move in the
+opposite direction.**
+
+- For the verdict: read `{Status, ResponseCode}` as a pair from `get`, and treat
+  a null code as a *fourth state* (alongside pass, fail, and the in-flight
+  sentinel) rather than as "no errors".
+- For the test: assert something that would have to *change* if the behaviour
+  changed — a count, an exact value, an ordering — not merely that output exists.
+
+The general form: **pair every reassuring signal with one that fails loudly when
+the first goes stale.** A single signal cannot distinguish "healthy" from
+"still true but no longer about the thing you meant".
+
+Related traps in the same family, all of which look fine in isolation:
+
+- An identifier abbreviated for **human reading** used for **machine lookup**. A
+  hand-completed UUID is *syntactically valid*, so nothing downstream objects;
+  the only signal is a result that disagrees with someone else's measurement.
+  Publish full identifiers, and resolve a prefix rather than completing it.
+
+  **Two independent axes decide whether an abbreviation is safe, and the obvious
+  command often checks neither.** The tidy rule — "abbreviate where the tool
+  resolves prefixes" — is half right and was measured wrong before it reached
+  this page:
+
+  | | **Ambiguity**: does a too-short prefix fail loudly? | **Existence**: does it actually look the object up? |
+  |---|---|---|
+  | `git rev-parse --verify <prefix>` | **yes** — `fatal: Needed a single revision` | **NO** — a fabricated 40-hex string is echoed back, exit 0 |
+  | `git rev-parse --verify <id>^{commit}` | yes | yes — exit 128 |
+  | `git cat-file -e <id>` | yes | yes — exit 1 (verified against a real id as control) |
+  | control-plane `get-<item>` | n/a, exact match only | yes — errors on a missing id |
+  | control-plane `list` + filter | n/a | **quietly no** — returns an *empty set*, exit 0 |
+
+  So git is safe on ambiguity and **unsafe on existence under its most obvious
+  command**, which is precisely the failure that bit a real lane. An
+  abbreviation is safe for lookup only when **both** hold.
+
+  And note the corollary that catches the fix itself: *"resolve the prefix
+  instead of completing it"* is right, but the resolve command's failure mode is
+  an **empty result set, not an error** — the same shrug shape as
+  `Success`-with-a-null-code. **Expect exactly one row, and treat zero as
+  unresolved rather than as absent.**
+- A table whose **selection predicate** changed without the header saying so.
+  Filtering by recency makes a row mean "current state"; filtering by identity
+  makes it mean "this actor's whole history" — so a historical failure becomes
+  expected content rather than an alarm. Same values, different semantics.
+  **Label the predicate in the table**, not in the prose around it: prose does
+  not travel with a pasted table.
+
 ## When being wrong destroys the evidence
 
 Rank your wrong answers by what the *natural next action* does, not by how wrong
