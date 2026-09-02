@@ -86,6 +86,25 @@ describing a pass that never happened.
 So state completeness as a positive assertion: **a finished run has every stage
 marker ≥ 1.** Not "no complaints" — "all the things that had to happen, happened".
 
+**But the patterns are wrapper-specific, and a wrong pattern is indistinguishable
+from a missing stage.** Two wrappers in one repo produced two log formats: one
+emitted `===FMT===` style markers, the other redirected the build tool's raw
+output where the boundaries are its own *command echoes* (`cargo fmt --all
+--check`, `cargo clippy … -D warnings`). Greps written for the first, run against
+the second, returned `FMT=0 CHECK=0 CLIPPY=0 TEST=0` — reported against a run
+that had already exited 0.
+
+That is a **false incompleteness claim**, and it looks exactly like the true
+positive the rule exists to produce. Acting on it would have meant telling a lane
+to re-run a 101-minute job that had passed.
+
+So the rule needs a guard of its own: **before trusting a zero, confirm your
+pattern matches at least one line somewhere.** A count of zero means either "the
+stage did not run" or "I cannot see this stage" — and only the second is your
+fault. Once again the disagreement is the signal: an exit code of 0 next to four
+zeroed stages cannot both be right, and the cheaper thing to doubt is the
+instrument you just wrote.
+
 ### 2. Make it fail on purpose, once
 Before depending on a check, break it deliberately and watch it fail. Thirty
 seconds. This was the only entry in that table caught *before* it cost anything
