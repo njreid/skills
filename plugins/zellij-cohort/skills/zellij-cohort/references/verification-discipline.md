@@ -123,12 +123,21 @@ Auditing "did I rely on the broken behaviour?" gives a reassuring answer even
 when you are running the broken version. Check what you are *running*:
 
 ```sh
-git merge-base --is-ancestor <fix-commit> HEAD   # authoritative
+git merge-base --is-ancestor <fix-commit> HEAD   # authoritative for THIS question
 grep -c <marker> <script>                        # only if you know a marker
 ```
 
 Grepping for a string the fix happens to contain silently skips any fix you
 lack a marker for. Ancestry does not.
+
+**But ancestry answers one direction only.** *"Is fix X in my branch?"* — yes,
+authoritative. *"Is my branch merged into the trunk?"* — no, and it looks like
+the same question. Under a **squash merge** your commits are not ancestors of
+the trunk **by design**, so the check reports "not merged" for work that landed
+cleanly. Verify by *content* instead: are the files you touched identical on the
+trunk? Same tool, adjacent question, opposite reliability — and this caveat was
+itself added to one file and left out of another for an hour, which is the
+grep-for-the-rule lesson applied to the document that states it.
 
 ### 6. Say "lower bound" when it is one
 A scan that stops at the first error, a count that misses feature-gated code, a
