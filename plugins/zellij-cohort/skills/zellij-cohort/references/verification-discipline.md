@@ -34,6 +34,7 @@ mattered.
 | a number in the left column | the produced value | the assert was `(expected, actual)` |
 | tab id | that agent | the same integer is a different agent as a pane id |
 | "it's on main" | you have the fix | scripts run from *your* checkout |
+| a field present in a **list** API | the same field from the **get** API | the list projection returns `None`; only `get` populates it |
 
 ## Six habits that catch these
 

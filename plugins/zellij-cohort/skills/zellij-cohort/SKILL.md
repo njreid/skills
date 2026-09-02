@@ -36,6 +36,7 @@ description: >-
 > specific and are **not** bundled: supply your own, or read
 > `references/clonemanager.md` for what they need to do.
 
+
 For running several independent, autonomous `claude` sessions side by side in
 this repo — one zellij tab per work package — with a single Controller
 session (you) that monitors and merges. See `CLAUDE.md` → "Controller
@@ -124,6 +125,7 @@ Fanning out is the easy half. Three things bite on the way back in:
   "you have the fix". Verify with
   `git merge-base --is-ancestor <fix> HEAD`, not by grepping for a string the
   fix happens to contain.
+
   **That check is reliable in one direction only.** *"Is fix X in my branch?"*
   is an ancestry question and ancestry answers it. *"Is my branch merged into
   main?"* looks like the same question and is not: under a **squash merge** your
