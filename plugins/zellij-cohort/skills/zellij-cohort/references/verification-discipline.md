@@ -57,6 +57,32 @@ wrapper <target> 'true'      # must exit 0
 until wrapper <target> 'grep -q NEVER /dev/null'; do echo waiting; break; done
 ```
 
+**Why this matters more than the catalogue suggests.** Look again at the table
+above: almost every entry is a check that fired when it should not have, or
+returned a value that was visibly odd. That is not because over-firing is the
+common failure — it is because **over-firing is the only failure you can notice
+without looking.** A guard that is wrong in the quiet direction — fires slightly
+late, or not at all, or passes something it should have caught — never
+announces itself. It produces exactly the output you expected, which is why it
+survives review.
+
+So the catalogue is not a census of what goes wrong; it is a census of what goes
+wrong *loudly*. The quiet half is unmeasured and probably larger. Deliberately
+breaking a check is the only way to sample it, because it converts a silent
+failure mode into an observable one on your schedule rather than on production's.
+
+Two live consequences worth internalising:
+
+- A rule you have just fixed in one place may be encoded in several. **Grep for
+  the rule, not the symptom.** In one session a threshold was corrected in one
+  watcher, left stale in a second, and found a third time on a branch that had
+  not fired yet — which would later have looked like a fresh bug rather than an
+  unfixed one, and been debugged twice.
+- That grep answers the tractable half of "correct when written, never re-read
+  against a later rule". The other half — *an invariant going stale silently
+  while nobody is looking* — has no cheap check, and it is honest to say so
+  rather than to imply the first half covers it.
+
 ### 3. Output for facts, exit codes for decisions
 Read output when you want a *number*; check exit status when you want a
 *branch*. And never let a wait loop hinge on an exit code you have not
