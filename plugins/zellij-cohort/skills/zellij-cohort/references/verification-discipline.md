@@ -78,6 +78,24 @@ Two live consequences worth internalising:
   watcher, left stale in a second, and found a third time on a branch that had
   not fired yet — which would later have looked like a fresh bug rather than an
   unfixed one, and been debugged twice.
+
+  **But do this in the right order, because a mechanical sweep propagates
+  whatever you give it.** In that same session the three copies were fixed,
+  verified by grep, and the replacement rule was *still wrong* — a subtler
+  proxy that the sweep then installed consistently everywhere. Two more copies
+  had to be corrected an hour later.
+
+  > Grep answers **"how many places encode this rule?"** It is no tool at all
+  > for **"is the rule right?"** — and a bad rule swept consistently is *harder*
+  > to see than a bad rule in one place, because consistency reads as
+  > correctness.
+
+  So: **ask whether the new rule is the thing you care about or a proxy for it,
+  and only then propagate.** The worked example is instructive precisely because
+  the proxy is so plausible — a free-machine count standing in for "a request
+  cannot be served". That holds until there are no more requests, at which point
+  zero free machines means *fully utilised*, the best state a pool can be in.
+  No amount of grepping surfaces that. Only asking what the number is *for*.
 - That grep answers the tractable half of "correct when written, never re-read
   against a later rule". The other half — *an invariant going stale silently
   while nobody is looking* — has no cheap check, and it is honest to say so
@@ -221,6 +239,31 @@ git grep -l 'TypeName {' -- '*.rs' | wc -l    # 81 = stop-the-line, 12 = warn
 
 Take the count **at merge time on the merge result** — it grew 71 → 81 during a
 single evening, and the growth is exactly what makes the type dangerous.
+
+### Do not assign a detection task without checking the event is observable
+
+A coordinator gave its pool manager two escalation triggers, one of which was
+"the last machine is claimed **and another lane wants one**". The pool manager
+accepted it and built a watcher. Both missed that the watcher **could not see
+the second half**: it reads cloud tags, and tags cannot distinguish *fully
+utilised* from *starved*, because the difference is entirely whether another
+request exists — which is invisible from outside. The watcher therefore fired on
+the only half it could see and reported a shortage that did not exist.
+
+The failure is symmetrical and worth naming on both sides:
+
+- **Assigning:** before handing someone a "tell me when X happens", ask what
+  they would have to observe to know X happened, and whether they can.
+- **Accepting:** before agreeing to detect something, work out which signal
+  would carry it. If you cannot name one, say so at the time — not after the
+  first false alarm.
+
+The honest resolution here shortened the list: the watcher now reports the three
+things it genuinely observes (utilisation, a wakeable shortfall, a machine
+returning) and the coordinator owns both escalation triggers. **Dropping a state
+you cannot observe beats approximating it** — an approximation of an
+unobservable event is indistinguishable from a working detector right up until
+it matters.
 
 ### Tell agents facts, not conclusions
 "The box is free", "all four have the fix", "it picks up the fix automatically",
