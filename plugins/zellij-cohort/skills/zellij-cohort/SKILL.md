@@ -124,6 +124,13 @@ Fanning out is the easy half. Three things bite on the way back in:
   "you have the fix". Verify with
   `git merge-base --is-ancestor <fix> HEAD`, not by grepping for a string the
   fix happens to contain.
+  **That check is reliable in one direction only.** *"Is fix X in my branch?"*
+  is an ancestry question and ancestry answers it. *"Is my branch merged into
+  main?"* looks like the same question and is not: under a **squash merge** your
+  commits are not ancestors of main **by design**, so `--is-ancestor` reports
+  "not merged" for work that landed cleanly. Check the *content* instead — are
+  the files you touched byte-identical on main? Same tool, adjacent question,
+  opposite reliability.
 - **A lane's scope can change mid-flight.** "Its kickoff said design-only" goes
   stale exactly the way "its tag is absent" does. The Controller is the only
   one who knows current scope — route holder questions there rather than

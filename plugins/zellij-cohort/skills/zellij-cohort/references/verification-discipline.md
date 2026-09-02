@@ -221,6 +221,54 @@ test proves the code and the test agree; it does not prove the test can
 disagree. Convergence by four people who could not have copied each other is
 about as good as evidence for a practice gets.
 
+## When being wrong destroys the evidence
+
+Rank your wrong answers by what the *natural next action* does, not by how wrong
+they are. Some errors are self-correcting; others delete the thing that would
+have corrected them.
+
+The worked case: a verdict table was built by taking the **most recent** command
+on each machine. Right field, right machine, structured, untruncated — every
+quality signal worth demanding, satisfied — and still the wrong row, because the
+most recent commands were the pool manager's own probes rather than the lanes'
+jobs. One lane would have been told its **live** job had passed.
+
+Follow the consequence: told it passed, that lane's correct next step is to
+release its machine; releasing makes the machine eligible for parking; parking
+wipes the tmpfs holding the only copy of its log, because its local driver had
+already died. **The failure is not "wrong answer" — it is "wrong answer whose
+natural next action destroys the evidence that would have corrected it."**
+
+Three things follow:
+
+- **Triage by blast radius, not by likelihood.** A wrong exit code is noise. A
+  false *completion* on live work is not, and the two are equally easy to emit.
+- **The mitigation is a second derivation with a different failure mode, not
+  more care applied to the first.** One lane read completion from the driver
+  process on the machine — sharing no mechanism with a control-plane lookup — so
+  a contaminated table and a live process **disagree loudly** rather than
+  agreeing silently. Care does not scale; independent derivations do.
+- **Two derivations of the same fact fail differently, so keep both.** A reading
+  from *source* is a standing claim that goes stale silently if the source
+  changes. An *observation* on a live run is dated evidence that cannot go stale
+  but cannot generalise. Whichever way the world moves, one of them survives.
+
+### Prefer rules that degrade safely
+
+A field that means *passed*, *failed*, or *not finished yet* depending on a
+second field will be read alone. Two ways to write that rule:
+
+- *"Trust the code only when the status is terminal."* Requires the reader to
+  know why, and fails silently for anyone who does not.
+- *"Always query the pair."* Followable without understanding, and correct even
+  for someone who never reads the reason.
+
+Prefer the second and put the explanation **underneath as justification, not
+above as a prerequisite**. The evidence for this is that the one person who got
+it right had never heard of the sentinel — they queried the pair because they
+also wanted the elapsed time. Safety arrived as a side effect of convenience,
+which is exactly what a well-shaped default buys you.
+
 ## Two coordination-level failures
 
 ### A branch's green build proves the branch, not the trunk
