@@ -317,6 +317,56 @@ Related traps in the same family, all of which look fine in isolation:
   **Label the predicate in the table**, not in the prose around it: prose does
   not travel with a pasted table.
 
+## A fix can introduce a hazard in a different dimension
+
+A remote-exec wrapper was hardened to print positive evidence — the resolved
+working directory first, the inner exit code last:
+
+```
+PWD=/repo
+<your output>
+RC=0
+```
+
+Both lines are the point. They are why the wrapper is trustworthy, and why it
+was recommended to everyone. **They are also contaminants for any consumer that
+parses by position.** Measured, same command, two parsers:
+
+```
+echo 42       | grep -oE '[0-9]+$' | tail -1   ->  0    # the wrapper's RC
+echo CPU=42   | grep -oE 'CPU=[0-9]+'          ->  42
+```
+
+"The last number at end of line" is now *always* the wrapper's exit code. A
+monitor doing exactly that read `CPU=0` on every poll and declared a healthy
+two-hour job wedged — and its alert reasoned confidently from a number that was
+never its own.
+
+**Fix: label every field and parse by label, never by position.** Emit
+`CPU=… LINES=… PROCS=…` and match on the label. That survives the trailer, line
+reordering, and any diagnostic the wrapper adds later.
+
+The general lesson is not about wrappers:
+
+> Adding a diagnostic line to shared tooling **changes an output contract**.
+> Positional consumers break, silently, and none of them was wrong when it was
+> written.
+
+So a hardening change needs the same care as a behaviour change: ask who parses
+this, and whether they parse by position. Note also that the one place that
+survived here did so *by luck of an anchor* — a `^[0-9]+$` pattern that the
+`RC=0` line cannot match. Luck is not a review outcome.
+
+And two details worth copying from how it was caught:
+
+- **The second derivation is what exposed the instrument.** "CPU static at zero"
+  contradicted "driver alive and log growing", and the disagreement is what
+  prompted checking the *measurement* rather than the machine. A single-signal
+  monitor would have been internally consistent and wrong.
+- **Give unparseable output its own branch.** In that monitor, "cannot read the
+  machine" and "the machine is fine" were the same case — absence-as-evidence,
+  living inside the thing meant to detect trouble.
+
 ## When being wrong destroys the evidence
 
 Rank your wrong answers by what the *natural next action* does, not by how wrong
