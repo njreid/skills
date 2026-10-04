@@ -32,7 +32,7 @@
       "name": "datastar-rust-axum-maud",
       "source": "./plugins/datastar-rust-axum-maud",
       "description": "Building on the Rust + Axum + Maud + Datastar + PicoCSS stack: view templates, live validation, SSE streams, vendored assets, Cedar/CEL authorization, and the gotchas that bite if you don't know them.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": { "name": "njreid" },
       "category": "development",
       "keywords": [
