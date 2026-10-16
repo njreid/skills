@@ -1,0 +1,18 @@
+{
+  "name": "amazon-5-customer-questions",
+  "version": "0.1.0",
+  "description": "Turn PRDs, briefs and research into a customer-centric framing using Amazon's 5 Customer Questions.",
+  "author": {
+    "name": "njreid",
+    "url": "https://github.com/njreid"
+  },
+  "homepage": "https://github.com/njreid/skills/tree/main/plugins/amazon-5-customer-questions",
+  "repository": "https://github.com/njreid/skills",
+  "license": "MIT",
+  "keywords": [
+    "amazon",
+    "customer",
+    "prd",
+    "product"
+  ]
+}

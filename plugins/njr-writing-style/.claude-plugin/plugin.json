@@ -1,0 +1,17 @@
+{
+  "name": "njr-writing-style",
+  "version": "0.1.0",
+  "description": "Personal prose style rules for long-form writing: strategy docs, specs, memos, READMEs, PR descriptions.",
+  "author": {
+    "name": "njreid",
+    "url": "https://github.com/njreid"
+  },
+  "homepage": "https://github.com/njreid/skills/tree/main/plugins/njr-writing-style",
+  "repository": "https://github.com/njreid/skills",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "style",
+    "prose"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "picocss",
+  "version": "0.1.0",
+  "description": "Build web UIs with PicoCSS: semantic classless-first styling, theming, CSS variables, Sass, components.",
+  "author": {
+    "name": "njreid",
+    "url": "https://github.com/njreid"
+  },
+  "homepage": "https://github.com/njreid/skills/tree/main/plugins/picocss",
+  "repository": "https://github.com/njreid/skills",
+  "license": "MIT",
+  "keywords": [
+    "css",
+    "picocss",
+    "html",
+    "theming"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "gdoc-push",
+  "version": "0.1.0",
+  "description": "Push a Markdown file to a Google Doc via Drive; the Doc ID round-trips through front matter so later pushes update in place.",
+  "author": {
+    "name": "njreid",
+    "url": "https://github.com/njreid"
+  },
+  "homepage": "https://github.com/njreid/skills/tree/main/plugins/gdoc-push",
+  "repository": "https://github.com/njreid/skills",
+  "license": "MIT",
+  "keywords": [
+    "google-docs",
+    "markdown",
+    "drive"
+  ]
+}

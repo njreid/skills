@@ -1,0 +1,18 @@
+{
+  "name": "go-launch",
+  "version": "0.1.0",
+  "description": "Build and release tooling for Go projects: Taskfile, goreleaser, tagged releases, Homebrew tap, pre-release checks.",
+  "author": {
+    "name": "njreid",
+    "url": "https://github.com/njreid"
+  },
+  "homepage": "https://github.com/njreid/skills/tree/main/plugins/go-launch",
+  "repository": "https://github.com/njreid/skills",
+  "license": "MIT",
+  "keywords": [
+    "go",
+    "goreleaser",
+    "release",
+    "homebrew"
+  ]
+}

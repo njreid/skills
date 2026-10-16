@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Personal Claude Code skills by njreid, packaged as installable plugins",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
@@ -14,7 +14,9 @@
       "source": "./plugins/zellij-cohort",
       "description": "Run a multi-agent fan-out in zellij: one tab per work package, a Controller that merges, and a CloneManager that keeps a machine pool alive. Includes the pool-operations and verification-discipline references, plus the spawn/message/status scripts.",
       "version": "0.1.0",
-      "author": { "name": "njreid" },
+      "author": {
+        "name": "njreid"
+      },
       "category": "workflow",
       "keywords": [
         "zellij",
@@ -33,7 +35,9 @@
       "source": "./plugins/datastar-rust-axum-maud",
       "description": "Building on the Rust + Axum + Maud + Datastar + PicoCSS stack: view templates, live validation, SSE streams, vendored assets, Cedar/CEL authorization, and the gotchas that bite if you don't know them.",
       "version": "0.1.1",
-      "author": { "name": "njreid" },
+      "author": {
+        "name": "njreid"
+      },
       "category": "development",
       "keywords": [
         "rust",
@@ -44,6 +48,100 @@
         "sse",
         "cedar",
         "cel"
+      ]
+    },
+    {
+      "name": "amazon-5-customer-questions",
+      "source": "./plugins/amazon-5-customer-questions",
+      "description": "Turn PRDs, briefs and research into a customer-centric framing using Amazon's 5 Customer Questions.",
+      "version": "0.1.0",
+      "author": {
+        "name": "njreid"
+      },
+      "category": "workflow",
+      "keywords": [
+        "amazon",
+        "customer",
+        "prd",
+        "product"
+      ]
+    },
+    {
+      "name": "datastar-go",
+      "source": "./plugins/datastar-go",
+      "description": "Build web UIs with Datastar and a Go backend over SSE: HTML handlers, data-* attributes, signals.",
+      "version": "0.1.0",
+      "author": {
+        "name": "njreid"
+      },
+      "category": "development",
+      "keywords": [
+        "go",
+        "datastar",
+        "sse",
+        "hypermedia"
+      ]
+    },
+    {
+      "name": "gdoc-push",
+      "source": "./plugins/gdoc-push",
+      "description": "Push a Markdown file to a Google Doc via Drive; the Doc ID round-trips through front matter so later pushes update in place.",
+      "version": "0.1.0",
+      "author": {
+        "name": "njreid"
+      },
+      "category": "workflow",
+      "keywords": [
+        "google-docs",
+        "markdown",
+        "drive"
+      ]
+    },
+    {
+      "name": "go-launch",
+      "source": "./plugins/go-launch",
+      "description": "Build and release tooling for Go projects: Taskfile, goreleaser, tagged releases, Homebrew tap, pre-release checks.",
+      "version": "0.1.0",
+      "author": {
+        "name": "njreid"
+      },
+      "category": "development",
+      "keywords": [
+        "go",
+        "goreleaser",
+        "release",
+        "homebrew"
+      ]
+    },
+    {
+      "name": "njr-writing-style",
+      "source": "./plugins/njr-writing-style",
+      "description": "Personal prose style rules for long-form writing: strategy docs, specs, memos, READMEs, PR descriptions.",
+      "version": "0.1.0",
+      "author": {
+        "name": "njreid"
+      },
+      "category": "writing",
+      "keywords": [
+        "writing",
+        "style",
+        "prose"
+      ]
+    },
+    {
+      "name": "picocss",
+      "source": "./plugins/picocss",
+      "description": "Build web UIs with PicoCSS: semantic classless-first styling, theming, CSS variables, Sass, components.",
+      "version": "0.1.0",
+      "author": {
+        "name": "njreid"
+      },
+      "category": "development",
+      "keywords": [
+        "css",
+        "picocss",
+        "html",
+        "theming"
       ]
     }
   ]

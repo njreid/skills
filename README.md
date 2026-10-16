@@ -22,6 +22,12 @@ multi-agent-ops playbook rarely belong on the same machine.
 |---|---|
 | **`zellij-cohort`** | Running a multi-agent fan-out in zellij — one tab per work package, a Controller that reviews and merges, and a CloneManager that keeps a pool of test machines alive. Bundles the spawn/message/status scripts. |
 | **`datastar-rust-axum-maud`** | Building on Rust + Axum + Maud + Datastar + PicoCSS — templates, live validation, SSE, vendored assets, Cedar/CEL, and the traps in each layer. |
+| **`amazon-5-customer-questions`** | Turn PRDs, briefs and research into a customer-centric framing using Amazon's 5 Customer Questions. |
+| **`datastar-go`** | Build web UIs with Datastar and a Go backend over SSE: HTML handlers, data-* attributes, signals. |
+| **`gdoc-push`** | Push a Markdown file to a Google Doc via Drive; the Doc ID round-trips through front matter so later pushes update in place. |
+| **`go-launch`** | Build and release tooling for Go projects: Taskfile, goreleaser, tagged releases, Homebrew tap, pre-release checks. |
+| **`njr-writing-style`** | Personal prose style rules for long-form writing: strategy docs, specs, memos, READMEs, PR descriptions. |
+| **`picocss`** | Build web UIs with PicoCSS: semantic classless-first styling, theming, CSS variables, Sass, components. |
 
 ### zellij-cohort
 

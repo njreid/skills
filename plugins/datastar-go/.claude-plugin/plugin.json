@@ -1,0 +1,18 @@
+{
+  "name": "datastar-go",
+  "version": "0.1.0",
+  "description": "Build web UIs with Datastar and a Go backend over SSE: HTML handlers, data-* attributes, signals.",
+  "author": {
+    "name": "njreid",
+    "url": "https://github.com/njreid"
+  },
+  "homepage": "https://github.com/njreid/skills/tree/main/plugins/datastar-go",
+  "repository": "https://github.com/njreid/skills",
+  "license": "MIT",
+  "keywords": [
+    "go",
+    "datastar",
+    "sse",
+    "hypermedia"
+  ]
+}
